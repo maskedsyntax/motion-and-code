@@ -165,17 +165,26 @@ class _ElasticSwipeDemoState extends State<ElasticSwipeDemo>
           _tasks.remove(task);
         });
         
-        // If list is empty in autoplay, reset and restart loop
-        if (widget.autoPlay && _tasks.isEmpty) {
-          _loopTimer = Timer(const Duration(milliseconds: 1600), () {
-            if (mounted && !_manualOverride) {
-              setState(() {
-                _resetTasks();
-              });
-              _autoSwipeController.reset();
-              _scheduleLoop(const Duration(milliseconds: 1000));
-            }
-          });
+        if (widget.autoPlay) {
+          if (_tasks.isNotEmpty) {
+            // Schedule the next card to swipe after a short pause (550ms)
+            _loopTimer = Timer(const Duration(milliseconds: 550), () {
+              if (mounted && !_manualOverride) {
+                _autoSwipeController.forward(from: 0.0);
+              }
+            });
+          } else {
+            // Repopulate and restart loop after 2 seconds
+            _loopTimer = Timer(const Duration(milliseconds: 2000), () {
+              if (mounted && !_manualOverride) {
+                setState(() {
+                  _resetTasks();
+                });
+                _autoSwipeController.reset();
+                _scheduleLoop(const Duration(milliseconds: 800));
+              }
+            });
+          }
         }
       });
     });
