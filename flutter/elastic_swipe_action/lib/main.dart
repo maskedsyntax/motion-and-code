@@ -98,17 +98,28 @@ class _ElasticSwipeDemoState extends State<ElasticSwipeDemo>
 
     final progress = _autoSwipeController.value;
     
-    // Autoplay phase 1: Swipe first card to the left elastically
-    if (progress < 0.70) {
-      final t = progress / 0.70; // 0.0 -> 1.0
-      // Curve pulls out with high tension
-      final swipeVal = Curves.easeOutCubic.transform(t) * (_snapThreshold + 12.0);
+    // Autoplay phase 1: Swipe first card with elastic anticipation & pull
+    if (progress < 0.65) {
+      final t = progress / 0.65; // 0.0 -> 1.0
+      final double swipeVal;
+      if (t < 0.35) {
+        // Soft pull
+        final t1 = t / 0.35;
+        swipeVal = Curves.easeOutQuad.transform(t1) * 32.0;
+      } else if (t < 0.5) {
+        // Tension hold
+        swipeVal = 32.0;
+      } else {
+        // Snap-pull with spring curve
+        final t2 = (t - 0.5) / 0.5;
+        swipeVal = 32.0 + Curves.easeOutBack.transform(t2) * (_snapThreshold - 32.0 + 8.0);
+      }
       setState(() {
         _tasks[0].dragX = swipeVal;
       });
     } 
-    // Autoplay phase 2: Snap! Trigger explosion, card flies off, and collapses
-    else if (progress >= 0.70 && !_tasks[0].isDeleting) {
+    // Autoplay phase 2: Snap! Trigger sparks, slide card offscreen, then collapse gap
+    else if (progress >= 0.65 && !_tasks[0].isDeleting) {
       _triggerDeleteSequence(0);
     }
   }
@@ -122,28 +133,51 @@ class _ElasticSwipeDemoState extends State<ElasticSwipeDemo>
     // Trigger visual particle explosion at center of the deletion action strip
     final cardWidth = 360.0; // constrained list width
     final burstX = cardWidth - (task.dragX / 2);
-    final burstY = (index * (_cardHeight + _cardSpacing)) + (_cardHeight / 2) + 120.0; // Offset from header
+    final burstY = (index * (_cardHeight + _cardSpacing)) + (_cardHeight / 2) + 144.0; // Exact top screen offset
 
     _spawnDeleteSparks(Offset(burstX, burstY));
 
-    // Animate height collapse
-    task.heightController.forward().then((_) {
+    // Phase 1: Slide card offscreen elastically to the left
+    final slideOutController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 220),
+    );
+    
+    final slideAnim = Tween<double>(begin: task.dragX, end: 400.0).animate(
+      CurvedAnimation(
+        parent: slideOutController,
+        curve: Curves.fastOutSlowIn,
+      ),
+    );
+
+    slideOutController.addListener(() {
       setState(() {
-        _tasks.removeAt(index);
+        task.dragX = slideAnim.value;
       });
+    });
+
+    slideOutController.forward().then((_) {
+      slideOutController.dispose();
       
-      // If list is empty in autoplay, reset and restart loop
-      if (widget.autoPlay && _tasks.isEmpty) {
-        _loopTimer = Timer(const Duration(milliseconds: 1600), () {
-          if (mounted && !_manualOverride) {
-            setState(() {
-              _resetTasks();
-            });
-            _autoSwipeController.reset();
-            _scheduleLoop(const Duration(milliseconds: 1000));
-          }
+      // Phase 2: Collapse height
+      task.heightController.forward().then((_) {
+        setState(() {
+          _tasks.remove(task);
         });
-      }
+        
+        // If list is empty in autoplay, reset and restart loop
+        if (widget.autoPlay && _tasks.isEmpty) {
+          _loopTimer = Timer(const Duration(milliseconds: 1600), () {
+            if (mounted && !_manualOverride) {
+              setState(() {
+                _resetTasks();
+              });
+              _autoSwipeController.reset();
+              _scheduleLoop(const Duration(milliseconds: 1000));
+            }
+          });
+        }
+      });
     });
   }
 
@@ -207,8 +241,14 @@ class _ElasticSwipeDemoState extends State<ElasticSwipeDemo>
 
     setState(() {
       final task = _tasks[index];
-      // Drag left accumulates positive dragX value
-      task.dragX = (task.dragX - details.delta.dx).clamp(0.0, _snapThreshold + 20.0);
+      final rawDrag = task.dragX - details.delta.dx;
+      // Rubber band friction: apply resistance after 80px to feel elastic
+      if (rawDrag <= 80.0) {
+        task.dragX = rawDrag.clamp(0.0, _snapThreshold + 20.0);
+      } else {
+        final excess = rawDrag - 80.0;
+        task.dragX = (80.0 + excess * 0.48).clamp(0.0, _snapThreshold + 20.0);
+      }
     });
   }
 
@@ -285,40 +325,50 @@ class _ElasticSwipeDemoState extends State<ElasticSwipeDemo>
                         child: Container(
                           height: heightVal,
                           margin: EdgeInsets.only(bottom: marginVal),
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              // Layer 1: Stretchy Rubber Elastic Background (Action Panel)
-                              Positioned.fill(
-                                child: CustomPaint(
-                                  painter: _RubberActionPainter(
+                          child: ClipRect(
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                // Layer 1: Stretchy Rubber Elastic Background (Action Panel)
+                                Positioned(
+                                  top: 0,
+                                  height: _cardHeight,
+                                  left: 0,
+                                  right: 0,
+                                  child: CustomPaint(
+                                    painter: _RubberActionPainter(
+                                      dragX: task.dragX,
+                                      snapThreshold: _snapThreshold,
+                                    ),
+                                  ),
+                                ),
+
+                                // Layer 2: Deletion indicators/icons inside background
+                                Positioned(
+                                  top: 0,
+                                  height: _cardHeight,
+                                  left: 0,
+                                  right: 0,
+                                  child: _ActionForegroundLayer(
                                     dragX: task.dragX,
                                     snapThreshold: _snapThreshold,
                                   ),
                                 ),
-                              ),
 
-                              // Layer 2: Deletion indicators/icons inside background
-                              Positioned.fill(
-                                child: _ActionForegroundLayer(
-                                  dragX: task.dragX,
-                                  snapThreshold: _snapThreshold,
+                                // Layer 3: Interactive sliding card on top
+                                Positioned(
+                                  top: 0,
+                                  height: _cardHeight,
+                                  left: -task.dragX, // Slide card leftwards
+                                  right: task.dragX,
+                                  child: GestureDetector(
+                                    onHorizontalDragUpdate: (details) => _onManualDragUpdate(details, index),
+                                    onHorizontalDragEnd: (details) => _onManualDragEnd(details, index),
+                                    child: _TaskCard(task: task),
+                                  ),
                                 ),
-                              ),
-
-                              // Layer 3: Interactive sliding card on top
-                              Positioned(
-                                top: 0,
-                                bottom: 0,
-                                left: -task.dragX, // Slide card leftwards
-                                right: task.dragX,
-                                child: GestureDetector(
-                                  onHorizontalDragUpdate: (details) => _onManualDragUpdate(details, index),
-                                  onHorizontalDragEnd: (details) => _onManualDragEnd(details, index),
-                                  child: _TaskCard(task: task),
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       );
