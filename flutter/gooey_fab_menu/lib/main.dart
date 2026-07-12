@@ -135,7 +135,7 @@ class _GooeyFabMenuDemoState extends State<GooeyFabMenuDemo>
               builder: (context, child) {
                 // Dim/blur background slightly when menu is expanded
                 return Opacity(
-                  opacity: 1.0 - (_expandAnimation.value * 0.28),
+                  opacity: (1.0 - (_expandAnimation.value * 0.28)).clamp(0.0, 1.0),
                   child: const _MockFeedContent(),
                 );
               },
