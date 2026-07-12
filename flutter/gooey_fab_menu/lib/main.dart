@@ -567,7 +567,7 @@ class _MenuIconItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Stagger item scale to pop open after expanding
-    final curvedScale = Curves.easeOutBack.transform(scale).clamp(0.0, 1.0);
+    final curvedScale = Curves.easeOutBack.transform(scale.clamp(0.0, 1.0));
     
     return Opacity(
       opacity: opacity.clamp(0.0, 1.0),
@@ -587,7 +587,7 @@ class _MenuIconItem extends StatelessWidget {
             Positioned(
               left: labelOffsetX,
               child: Opacity(
-                opacity: (opacity - 0.4).clamp(0.0, 1.0) / 0.6,
+                opacity: ((opacity - 0.4).clamp(0.0, 1.0) / 0.6).clamp(0.0, 1.0),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
