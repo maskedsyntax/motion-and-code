@@ -12,6 +12,7 @@ Each folder contains a small, self-contained Flutter or SwiftUI animation built 
 - [Theme Switcher](flutter/theme_switcher) - A dramatic day/night toggle with sun, moon, stars, clouds, and reactive UI.
 - [Infinite Carousel](flutter/infinite_carousel) - A looping, center-focused carousel with fluid depth motion and original illustrated cards.
 - [Folder Explosion](flutter/folder_explosion) - A folder icon that bursts into scattered file cards and collapses back on tap.
+- [Calculator AI+](flutter/funny_ai_calculator) - Interactive calculator that paywalls the `=` button, fakes a Premium checkout, then answers wrong (`2 + 2 = 5`).
 
 ## SwiftUI
 
