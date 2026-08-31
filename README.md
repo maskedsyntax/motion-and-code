@@ -1,23 +1,59 @@
 # Motion & Code
 
-Source code for short animation demos published on the Motion & Code YouTube channel.
+Source code for short animation studies published by Motion & Code. The
+repository has one gallery app per framework: open the gallery, choose a study,
+and its animation starts in a fresh player.
 
-Each folder contains a small, self-contained Flutter or SwiftUI animation built for learning, inspiration, and short-form demo videos.
+See the [200-animation idea roadmap](IDEAS.md) for upcoming concepts and
+completed-project status.
 
-## Flutter
+## Flutter gallery
 
-- [Dynamic Island Clone](flutter/dynamic_island_clone) - A pill-shaped live activity that expands into a flight tracking card.
-- [App Store Download Button](flutter/app_store_download_button) - A native-style download button that moves through get, loading, progress, installed, and open states.
-- [Wallet Card Stack](flutter/wallet_card_stack) - An Apple Wallet-style card stack with expansion and focused card details.
-- [Theme Switcher](flutter/theme_switcher) - A dramatic day/night toggle with sun, moon, stars, clouds, and reactive UI.
-- [Infinite Carousel](flutter/infinite_carousel) - A looping, center-focused carousel with fluid depth motion and original illustrated cards.
-- [Folder Explosion](flutter/folder_explosion) - A folder icon that bursts into scattered file cards and collapses back on tap.
-- [Calculator AI+](flutter/funny_ai_calculator) - Interactive calculator that paywalls the `=` button, fakes a Premium checkout, then answers wrong (`2 + 2 = 5`).
+[Motion & Code — Flutter](flutter/motionandcode_flutter) contains 21 studies for
+iOS and Android, ordered newest first:
 
-## SwiftUI
+1. Hold to Confirm
+2. Magnetic Button
+3. Like Explosion
+4. Send Rocket
+5. Liquid Submit
+6. Elastic Toggle
+7. Floating Bubble
+8. Credit Card Flip
+9. Runway Cut
+10. Calculator AI+
+11. Elastic Swipe
+12. Fluid Navigation
+13. Gooey FAB Menu
+14. Holographic Card
+15. Glass Music Player
+16. Folder Explosion
+17. Infinite Carousel
+18. Theme Switcher
+19. Wallet Card Stack
+20. App Store Download
+21. Dynamic Island
 
-- [Apple Music Album Expansion](swiftui/apple_music_expansion) - An Apple Music-style album card that expands into a fullscreen player using matched geometry.
-- [Dynamic Weather Animation](swiftui/dynamic_weather_animation) - An Apple Weather-inspired card with moving clouds, rain particles, lightning flashes, and animated temperature text.
+```sh
+cd flutter/motionandcode_flutter
+flutter run
+```
+
+## SwiftUI gallery
+
+[Motion & Code — Swift](swiftui/motionandcode_swift) contains 4 native iOS
+studies, ordered newest first:
+
+1. Listening Pulse
+2. Step Counter
+3. Dynamic Weather
+4. Apple Music Album Expansion
+
+```sh
+cd swiftui/motionandcode_swift
+xcodegen generate
+open MotionAndCodeSwift.xcodeproj
+```
 
 ## Links
 
