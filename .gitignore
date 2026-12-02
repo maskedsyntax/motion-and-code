@@ -123,3 +123,10 @@ app.*.symbols
 !/dev/ci/**/Gemfile.lock
 
 motion-and-code.md
+
+# Motion & Code media: raw captures and rendered videos stay local
+.DS_Store
+recordings/**/*.mp4
+content/**/*.mp4
+content/**/*-backdrop.png
+content/**/*-backdrop.json

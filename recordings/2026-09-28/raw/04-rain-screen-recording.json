@@ -1,0 +1,8 @@
+{
+  "app": "com.motionandcode.swift",
+  "launch_args": [
+    "--demo=rainToFlower",
+    "--record"
+  ],
+  "launch_return_seconds": 0.6445232919999999
+}

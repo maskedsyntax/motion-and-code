@@ -1,0 +1,8 @@
+{
+  "app": "com.motionandcode.swift",
+  "launch_args": [
+    "--demo=listeningPulse",
+    "--record"
+  ],
+  "launch_return_seconds": 0.7220335410000001
+}

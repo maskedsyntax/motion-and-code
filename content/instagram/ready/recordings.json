@@ -1,0 +1,76 @@
+{
+  "planned_post": {
+    "file": "framed/01-add-to-cart-framed.mp4",
+    "date": "2026-09-29"
+  },
+  "clips": [
+    {
+      "file": "01-add-to-cart-two-loops.mp4",
+      "codec_name": "h264",
+      "width": 1080,
+      "height": 2190,
+      "avg_frame_rate": "60/1",
+      "nb_frames": "960",
+      "duration": 16.0,
+      "size_bytes": 708455
+    },
+    {
+      "file": "02-vinyl-record-player-two-loops.mp4",
+      "codec_name": "h264",
+      "width": 1080,
+      "height": 2190,
+      "avg_frame_rate": "60/1",
+      "nb_frames": "960",
+      "duration": 16.0,
+      "size_bytes": 3772854
+    },
+    {
+      "file": "03-portal-navigation-two-loops.mp4",
+      "codec_name": "h264",
+      "width": 1080,
+      "height": 2190,
+      "avg_frame_rate": "60/1",
+      "nb_frames": "960",
+      "duration": 16.0,
+      "size_bytes": 3860334
+    },
+    {
+      "file": "04-rain-to-flower-two-loops.mp4",
+      "codec_name": "h264",
+      "width": 1080,
+      "height": 2190,
+      "avg_frame_rate": "60/1",
+      "nb_frames": "960",
+      "duration": 16.0,
+      "size_bytes": 2153188
+    },
+    {
+      "file": "05-airdrop-transfer-two-loops.mp4",
+      "codec_name": "h264",
+      "width": 1080,
+      "height": 2190,
+      "avg_frame_rate": "60/1",
+      "nb_frames": "960",
+      "duration": 16.0,
+      "size_bytes": 1866856
+    },
+    {
+      "file": "06-listening-pulse-two-loops.mp4",
+      "codec_name": "h264",
+      "width": 1080,
+      "height": 2190,
+      "avg_frame_rate": "60/1",
+      "nb_frames": "1320",
+      "duration": 22.0,
+      "size_bytes": 10464125
+    }
+  ],
+  "framed_clips": [
+    "framed/01-add-to-cart-framed.mp4",
+    "framed/02-vinyl-record-player-framed.mp4",
+    "framed/03-portal-navigation-framed.mp4",
+    "framed/04-rain-to-flower-framed.mp4",
+    "framed/05-airdrop-transfer-framed.mp4",
+    "framed/06-listening-pulse-framed.mp4"
+  ]
+}
