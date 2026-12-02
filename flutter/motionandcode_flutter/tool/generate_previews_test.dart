@@ -41,6 +41,7 @@ void main() {
         DemoId.addToCartButton => 1500,
         DemoId.deleteButton => 2350,
         DemoId.morphingPlayButton => 2300,
+        DemoId.jellyButton => 1060,
         DemoId.portalNavigation => 900,
         DemoId.airdropTransfer => 5100,
         _ => 1800,

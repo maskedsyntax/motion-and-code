@@ -1,6 +1,7 @@
 import 'demos/add_to_cart_button.dart' as cart;
 import 'demos/delete_button.dart' as delete_button;
 import 'demos/morphing_play_button.dart' as morph_play;
+import 'demos/jelly_button.dart' as jelly;
 import 'demos/portal_navigation.dart' as portal;
 import 'demos/airdrop_transfer.dart' as transfer;
 import 'package:flutter/material.dart';
@@ -28,6 +29,7 @@ import 'demos/theme_switcher.dart' as theme_switcher;
 import 'demos/wallet_card_stack.dart' as wallet;
 
 enum DemoId {
+  jellyButton,
   morphingPlayButton,
   deleteButton,
   airdropTransfer,
@@ -82,6 +84,16 @@ class DemoDefinition {
 }
 
 final List<DemoDefinition> demoCatalog = [
+  DemoDefinition(
+    id: DemoId.jellyButton,
+    number: 27,
+    title: 'Jelly Button',
+    subtitle: 'Squish it and watch it wobble',
+    category: 'MICRO UI',
+    accent: const Color(0xFFFF7BB5),
+    previewAsset: 'assets/previews/jelly_button.png',
+    builder: () => const jelly.JellyButtonApp(),
+  ),
   DemoDefinition(
     id: DemoId.morphingPlayButton,
     number: 26,

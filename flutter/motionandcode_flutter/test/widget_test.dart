@@ -4,14 +4,14 @@ import 'package:motionandcode_flutter/demo_catalog.dart';
 import 'package:motionandcode_flutter/main.dart';
 
 void main() {
-  test('catalog has 26 unique demos ordered newest first', () {
-    expect(demoCatalog, hasLength(26));
-    expect(demoCatalog.first.id, DemoId.morphingPlayButton);
-    expect(demoCatalog.first.number, 26);
+  test('catalog has 27 unique demos ordered newest first', () {
+    expect(demoCatalog, hasLength(27));
+    expect(demoCatalog.first.id, DemoId.jellyButton);
+    expect(demoCatalog.first.number, 27);
     expect(demoCatalog.last.id, DemoId.dynamicIsland);
     expect(demoCatalog.last.number, 1);
-    expect(demoCatalog.map((demo) => demo.id).toSet(), hasLength(26));
-    expect(demoCatalog.map((demo) => demo.routeName).toSet(), hasLength(26));
+    expect(demoCatalog.map((demo) => demo.id).toSet(), hasLength(27));
+    expect(demoCatalog.map((demo) => demo.routeName).toSet(), hasLength(27));
   });
 
   testWidgets('gallery lists demos and opens a fresh player', (tester) async {
@@ -22,13 +22,13 @@ void main() {
     await tester.pumpWidget(const MotionAndCodeFlutterApp());
     expect(find.byKey(const Key('demo-gallery')), findsOneWidget);
     expect(find.byKey(const Key('gallery-title')), findsOneWidget);
-    expect(find.text('Morphing Play'), findsOneWidget);
+    expect(find.text('Jelly Button'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('demo-card-morphingPlayButton')));
+    await tester.tap(find.byKey(const ValueKey('demo-card-jellyButton')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(
-      find.byKey(const ValueKey('demo-player-morphingPlayButton')),
+      find.byKey(const ValueKey('demo-player-jellyButton')),
       findsOneWidget,
     );
 
@@ -39,6 +39,7 @@ void main() {
   });
 
   for (final id in [
+    DemoId.jellyButton,
     DemoId.morphingPlayButton,
     DemoId.deleteButton,
     DemoId.airdropTransfer,

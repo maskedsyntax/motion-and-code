@@ -21,6 +21,10 @@ Elastic Toggle. Add to Cart is MOTION / 022.
 (Flutter, 16 s / two 8-second loops, 1080×1920, 60 fps). Raw capture:
 `recordings/2026-12-02/08-morphing-play-screen-recording.mp4`, trimmed from 1.2 s.
 
+**Then:** `code/09-jelly-button-code.mp4` — Jelly Button, MOTION / 025
+(Flutter, 16 s / two 8-second loops, 1080×1920, 60 fps). Raw capture:
+`recordings/2026-12-02/09-jelly-button-screen-recording.mp4`, trimmed from 1.25 s.
+
 ## Clips for review
 
 | File | Animation | Framework |
