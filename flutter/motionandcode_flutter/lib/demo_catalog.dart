@@ -1,4 +1,5 @@
 import 'demos/add_to_cart_button.dart' as cart;
+import 'demos/delete_button.dart' as delete_button;
 import 'demos/portal_navigation.dart' as portal;
 import 'demos/airdrop_transfer.dart' as transfer;
 import 'package:flutter/material.dart';
@@ -26,6 +27,7 @@ import 'demos/theme_switcher.dart' as theme_switcher;
 import 'demos/wallet_card_stack.dart' as wallet;
 
 enum DemoId {
+  deleteButton,
   airdropTransfer,
   portalNavigation,
   addToCartButton,
@@ -78,6 +80,16 @@ class DemoDefinition {
 }
 
 final List<DemoDefinition> demoCatalog = [
+  DemoDefinition(
+    id: DemoId.deleteButton,
+    number: 25,
+    title: 'Delete Button',
+    subtitle: 'Crumple it, bin it, undo it',
+    category: 'MICRO UI',
+    accent: const Color(0xFFFF5A4E),
+    previewAsset: 'assets/previews/delete_button.png',
+    builder: () => const delete_button.DeleteButtonApp(),
+  ),
   DemoDefinition(
     id: DemoId.airdropTransfer,
     number: 24,

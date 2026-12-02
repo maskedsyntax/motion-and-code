@@ -9,33 +9,34 @@ completed-project status.
 
 ## Flutter gallery
 
-[Motion & Code — Flutter](flutter/motionandcode_flutter) contains 24 studies for
+[Motion & Code — Flutter](flutter/motionandcode_flutter) contains 25 studies for
 iOS and Android, ordered newest first:
 
-1. AirDrop Transfer
-2. Portal Navigation
-3. Add to Cart
-4. Hold to Confirm
-5. Magnetic Button
-6. Like Explosion
-7. Send Rocket
-8. Liquid Submit
-9. Elastic Toggle
-10. Floating Bubble
-11. Credit Card Flip
-12. Runway Cut
-13. Calculator AI+
-14. Elastic Swipe
-15. Fluid Navigation
-16. Gooey FAB Menu
-17. Holographic Card
-18. Glass Music Player
-19. Folder Explosion
-20. Infinite Carousel
-21. Theme Switcher
-22. Wallet Card Stack
-23. App Store Download
-24. Dynamic Island
+1. Delete Button
+2. AirDrop Transfer
+3. Portal Navigation
+4. Add to Cart
+5. Hold to Confirm
+6. Magnetic Button
+7. Like Explosion
+8. Send Rocket
+9. Liquid Submit
+10. Elastic Toggle
+11. Floating Bubble
+12. Credit Card Flip
+13. Runway Cut
+14. Calculator AI+
+15. Elastic Swipe
+16. Fluid Navigation
+17. Gooey FAB Menu
+18. Holographic Card
+19. Glass Music Player
+20. Folder Explosion
+21. Infinite Carousel
+22. Theme Switcher
+23. Wallet Card Stack
+24. App Store Download
+25. Dynamic Island
 
 ```sh
 cd flutter/motionandcode_flutter

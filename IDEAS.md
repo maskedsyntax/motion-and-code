@@ -6,7 +6,7 @@ An idea backlog for future Motion & Code demos. Check an item when a working dem
 - `[ ]` Upcoming
 - `⭐` Recommended for reach-first reels
 
-Current catalog progress: **26 / 200 concepts built**, represented by **30 demos across the Flutter and Swift gallery apps**. Some demos cover more than one closely related concept.
+Current catalog progress: **27 / 200 concepts built**, represented by **31 demos across the Flutter and Swift gallery apps**. Some demos cover more than one closely related concept.
 
 ## Latest Completed Batch
 
@@ -113,7 +113,7 @@ Random draw from the unchecked backlog on 2026-08-25, now delivered as working g
 - [x] **4. Like Explosion** — Heart expands with tiny hearts and particles exploding outward. Built as [Like Explosion](flutter/motionandcode_flutter/lib/demos/like_explosion.dart).
 - [x] **5. Magnetic Button** — Button subtly follows the cursor or finger before snapping back. Built as [Magnetic Button](flutter/motionandcode_flutter/lib/demos/magnetic_button.dart).
 - [x] **6. Hold-to-Confirm Button** — Holding gradually fills the button until it transforms into a checkmark. Built as [Hold to Confirm](flutter/motionandcode_flutter/lib/demos/hold_to_confirm_button.dart).
-- [ ] **7. Delete Button** — Trash icon opens, item falls inside, and the lid closes.
+- [x] **7. Delete Button** — Trash icon opens, item falls inside, and the lid closes. Built as [Delete Button](flutter/motionandcode_flutter/lib/demos/delete_button.dart).
 - [x] **8. Add-to-Cart Button** ⭐ — Product icon jumps into a cart and the cart rolls away. Built as [Add-to-Cart Button](flutter/motionandcode_flutter/lib/demos/add_to_cart_button.dart).
 - [ ] **9. Morphing Play Button** — Play morphs into pause, stop, rewind, and back to play.
 - [ ] **10. Jelly Button** — Button squishes and wobbles like jelly when tapped.

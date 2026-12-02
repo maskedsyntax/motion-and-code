@@ -39,6 +39,7 @@ void main() {
       );
       final captureMilliseconds = switch (demo.id) {
         DemoId.addToCartButton => 1500,
+        DemoId.deleteButton => 2350,
         DemoId.portalNavigation => 900,
         DemoId.airdropTransfer => 5100,
         _ => 1800,
