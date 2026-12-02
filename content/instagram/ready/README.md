@@ -17,6 +17,10 @@ Elastic Toggle. Add to Cart is MOTION / 022.
 (Flutter, 16 s / two 8-second loops, 1080×1920, 60 fps). Raw capture:
 `recordings/2026-12-02/07-delete-button-screen-recording.mp4`, trimmed from 1.3 s.
 
+**After that:** `code/08-morphing-play-code.mp4` — Morphing Play Button, MOTION / 024
+(Flutter, 16 s / two 8-second loops, 1080×1920, 60 fps). Raw capture:
+`recordings/2026-12-02/08-morphing-play-screen-recording.mp4`, trimmed from 1.2 s.
+
 ## Clips for review
 
 | File | Animation | Framework |

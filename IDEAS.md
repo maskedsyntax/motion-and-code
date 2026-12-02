@@ -6,7 +6,7 @@ An idea backlog for future Motion & Code demos. Check an item when a working dem
 - `[ ]` Upcoming
 - `⭐` Recommended for reach-first reels
 
-Current catalog progress: **27 / 200 concepts built**, represented by **31 demos across the Flutter and Swift gallery apps**. Some demos cover more than one closely related concept.
+Current catalog progress: **28 / 200 concepts built**, represented by **32 demos across the Flutter and Swift gallery apps**. Some demos cover more than one closely related concept.
 
 ## Latest Completed Batch
 
@@ -115,7 +115,7 @@ Random draw from the unchecked backlog on 2026-08-25, now delivered as working g
 - [x] **6. Hold-to-Confirm Button** — Holding gradually fills the button until it transforms into a checkmark. Built as [Hold to Confirm](flutter/motionandcode_flutter/lib/demos/hold_to_confirm_button.dart).
 - [x] **7. Delete Button** — Trash icon opens, item falls inside, and the lid closes. Built as [Delete Button](flutter/motionandcode_flutter/lib/demos/delete_button.dart).
 - [x] **8. Add-to-Cart Button** ⭐ — Product icon jumps into a cart and the cart rolls away. Built as [Add-to-Cart Button](flutter/motionandcode_flutter/lib/demos/add_to_cart_button.dart).
-- [ ] **9. Morphing Play Button** — Play morphs into pause, stop, rewind, and back to play.
+- [x] **9. Morphing Play Button** — Play morphs into pause, stop, rewind, and back to play. Built as [Morphing Play](flutter/motionandcode_flutter/lib/demos/morphing_play_button.dart).
 - [ ] **10. Jelly Button** — Button squishes and wobbles like jelly when tapped.
 - [ ] **11. Neon Power Button** — Power symbol activates and illuminates the surrounding UI.
 - [ ] **12. Ripple Button** — Multiple concentric ripples propagate from the touch location.

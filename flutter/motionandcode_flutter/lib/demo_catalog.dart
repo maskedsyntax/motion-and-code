@@ -1,5 +1,6 @@
 import 'demos/add_to_cart_button.dart' as cart;
 import 'demos/delete_button.dart' as delete_button;
+import 'demos/morphing_play_button.dart' as morph_play;
 import 'demos/portal_navigation.dart' as portal;
 import 'demos/airdrop_transfer.dart' as transfer;
 import 'package:flutter/material.dart';
@@ -27,6 +28,7 @@ import 'demos/theme_switcher.dart' as theme_switcher;
 import 'demos/wallet_card_stack.dart' as wallet;
 
 enum DemoId {
+  morphingPlayButton,
   deleteButton,
   airdropTransfer,
   portalNavigation,
@@ -80,6 +82,16 @@ class DemoDefinition {
 }
 
 final List<DemoDefinition> demoCatalog = [
+  DemoDefinition(
+    id: DemoId.morphingPlayButton,
+    number: 26,
+    title: 'Morphing Play',
+    subtitle: 'One button, four moves',
+    category: 'MICRO UI',
+    accent: const Color(0xFFC8FF52),
+    previewAsset: 'assets/previews/morphing_play_button.png',
+    builder: () => const morph_play.MorphingPlayButtonApp(),
+  ),
   DemoDefinition(
     id: DemoId.deleteButton,
     number: 25,
