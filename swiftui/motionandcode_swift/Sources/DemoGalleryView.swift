@@ -126,6 +126,10 @@ struct DemoDestinationView: View {
 
   var body: some View {
     switch id {
+    case .rainToFlower:
+      RainToFlowerDemo()
+    case .vinylRecordPlayer:
+      VinylRecordPlayerDemo()
     case .listeningPulse:
       ListeningPulseDemo()
     case .stepCounter:

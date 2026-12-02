@@ -4,12 +4,12 @@ import XCTest
 
 final class DemoCatalogTests: XCTestCase {
   func testCatalogIsNewestFirstAndUnique() {
-    XCTAssertEqual(DemoCatalog.all.count, 4)
-    XCTAssertEqual(DemoCatalog.all.first?.id, .listeningPulse)
-    XCTAssertEqual(DemoCatalog.all.first?.number, 4)
+    XCTAssertEqual(DemoCatalog.all.count, 6)
+    XCTAssertEqual(DemoCatalog.all.first?.id, .rainToFlower)
+    XCTAssertEqual(DemoCatalog.all.first?.number, 6)
     XCTAssertEqual(DemoCatalog.all.last?.id, .appleMusic)
     XCTAssertEqual(DemoCatalog.all.last?.number, 1)
-    XCTAssertEqual(Set(DemoCatalog.all.map(\.id)).count, 4)
+    XCTAssertEqual(Set(DemoCatalog.all.map(\.id)).count, 6)
   }
 
   func testStepCounterMilestonesAndCompletion() {

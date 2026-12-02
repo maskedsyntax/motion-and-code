@@ -6,7 +6,53 @@ An idea backlog for future Motion & Code demos. Check an item when a working dem
 - `[ ]` Upcoming
 - `⭐` Recommended for reach-first reels
 
-Current catalog progress: **21 / 200 concepts built**, represented by **25 demos across the Flutter and Swift gallery apps**. Some demos cover more than one closely related concept.
+Current catalog progress: **26 / 200 concepts built**, represented by **30 demos across the Flutter and Swift gallery apps**. Some demos cover more than one closely related concept.
+
+## Latest Completed Batch
+
+Confirmed against the gallery catalogs on 2026-09-28. All matching backlog entries below are marked built.
+
+- [x] **#1 — Liquid Submit Button** (Flutter)
+- [x] **#2 — Send Button Rocket** (Flutter)
+- [x] **#4 — Like Explosion** (Flutter)
+- [x] **#5 — Magnetic Button** (Flutter)
+- [x] **#6 — Hold-to-Confirm Button** (Flutter)
+
+## Completed Five Animation Batch — 2026-09-28
+
+Selected from the unchecked backlog and delivered by five dedicated subagents. All five now have gallery entries, portrait previews, autoplay, interaction support, and Reduced Motion alternatives.
+
+### 1. #8 — Add-to-Cart Button (Flutter)
+
+- **Hook:** A product springs into a cart, the badge ticks up, and the cart rolls out of the button.
+- **Motion:** Press squash → product arc → cart impact and bounce → badge number roll → cart departure → reset.
+- **Interaction:** Tap to add; autoplay repeats a single purchase gesture.
+
+### 2. #101 — Vinyl Record Player (SwiftUI)
+
+- **Hook:** A record slides out of its sleeve, lands on the platter, and starts spinning as the tonearm lowers.
+- **Motion:** Sleeve reveal → record settle → tonearm swing → groove highlights and rotation → tonearm lift → return.
+- **Interaction:** Tap to play or pause; use simulated playback without audio permissions.
+
+### 3. #90 — Portal Navigation (Flutter)
+
+- **Hook:** A small destination thumbnail opens into a glowing portal that swallows the screen.
+- **Motion:** Press compression → expanding circular mask → destination parallax → full-screen settle → portal contraction.
+- **Interaction:** Tap to enter and return; autoplay completes both transitions.
+
+### 4. #140 — Rain-to-Flower (SwiftUI)
+
+- **Hook:** Rain hits a tiny patch of soil, a shoot emerges, and a flower unfolds into a full-screen bloom.
+- **Motion:** Droplet impacts → stem growth → leaf unfurl → staggered petal bloom → petals drift away → reset.
+- **Interaction:** Tap to replay the growth sequence; keep rain and petal paths deterministic.
+
+### 5. #192 — AirDrop-Style Transfer (Flutter)
+
+- **Hook:** A photo dissolves into travelling particles between two devices and reassembles on the receiving screen.
+- **Motion:** Device proximity pulse → photo lift → particle stream → receiver reconstruction → success ripple → return.
+- **Interaction:** Tap to transfer; simulate the entire exchange offline.
+
+All five studies use an 8-second loop and include a gallery entry, portrait preview, focused tests, and Reduced Motion alternatives. Vinyl uses play/pause; the other studies support replay.
 
 ## Delivered 5 Project Map
 
@@ -68,7 +114,7 @@ Random draw from the unchecked backlog on 2026-08-25, now delivered as working g
 - [x] **5. Magnetic Button** — Button subtly follows the cursor or finger before snapping back. Built as [Magnetic Button](flutter/motionandcode_flutter/lib/demos/magnetic_button.dart).
 - [x] **6. Hold-to-Confirm Button** — Holding gradually fills the button until it transforms into a checkmark. Built as [Hold to Confirm](flutter/motionandcode_flutter/lib/demos/hold_to_confirm_button.dart).
 - [ ] **7. Delete Button** — Trash icon opens, item falls inside, and the lid closes.
-- [ ] **8. Add-to-Cart Button** ⭐ — Product icon jumps into a cart and the cart rolls away.
+- [x] **8. Add-to-Cart Button** ⭐ — Product icon jumps into a cart and the cart rolls away. Built as [Add-to-Cart Button](flutter/motionandcode_flutter/lib/demos/add_to_cart_button.dart).
 - [ ] **9. Morphing Play Button** — Play morphs into pause, stop, rewind, and back to play.
 - [ ] **10. Jelly Button** — Button squishes and wobbles like jelly when tapped.
 - [ ] **11. Neon Power Button** — Power symbol activates and illuminates the surrounding UI.
@@ -165,7 +211,7 @@ Random draw from the unchecked backlog on 2026-08-25, now delivered as working g
 - [ ] **87. Gooey Navigation** ⭐ — Tabs merge through metaball-style blobs.
 - [ ] **88. 3D Page Navigation** — Current page rotates away like a cube.
 - [ ] **89. Paper Page Transition** — Screen folds over like turning paper.
-- [ ] **90. Portal Navigation** — Tap an element and the next screen emerges through it.
+- [x] **90. Portal Navigation** — Tap an element and the next screen emerges through it. Built as [Portal Navigation](flutter/motionandcode_flutter/lib/demos/portal_navigation.dart).
 
 ## 7. Login & Forms
 
@@ -182,7 +228,7 @@ Random draw from the unchecked backlog on 2026-08-25, now delivered as working g
 
 ## 8. Music & Audio
 
-- [ ] **101. Vinyl Record Player** ⭐ — Record spins while the tonearm moves into position.
+- [x] **101. Vinyl Record Player** ⭐ — Record spins while the tonearm moves into position. Built as [Vinyl Record Player](swiftui/motionandcode_swift/Sources/Demos/VinylRecordPlayerDemo.swift).
 - [ ] **102. Spotify-Style Player** — Album artwork expands while controls appear.
 - [ ] **103. Audio Equalizer** — Dozens of bars react to simulated music.
 - [ ] **104. Circular Audio Visualizer** ⭐ — Frequency bars pulse around album artwork.
@@ -230,7 +276,7 @@ Random draw from the unchecked backlog on 2026-08-25, now delivered as working g
 - [ ] **137. Butterfly Flight** — Butterfly follows a curved path with flapping wings.
 - [ ] **138. Fireflies** — Glowing particles drift through a dark forest scene.
 - [ ] **139. Mountain Parallax** — Multiple mountain layers move at different speeds.
-- [ ] **140. Rain-to-Flower** — Rain falls and causes flowers to bloom.
+- [x] **140. Rain-to-Flower** — Rain falls and causes flowers to bloom. Built as [Rain-to-Flower](swiftui/motionandcode_swift/Sources/Demos/RainToFlowerDemo.swift).
 
 ## 12. Physics & Satisfying Motion
 
@@ -300,7 +346,7 @@ Random draw from the unchecked backlog on 2026-08-25, now delivered as working g
 ## 17. High-Impact Reel Ideas
 
 - [x] **191. iPhone Dynamic Island Animation** ⭐ — Island expands into a live activity and collapses. Built as [Dynamic Island Clone](flutter/motionandcode_flutter/lib/demos/dynamic_island.dart).
-- [ ] **192. AirDrop-Style Transfer** — Two devices exchange a file using travelling particles.
+- [x] **192. AirDrop-Style Transfer** — Two devices exchange a file using travelling particles. Built as [AirDrop-Style Transfer](flutter/motionandcode_flutter/lib/demos/airdrop_transfer.dart).
 - [ ] **193. Apple Pay-Style Success** — Payment card appears followed by a satisfying checkmark.
 - [x] **194. Shazam-Style Listening Screen** — Concentric animated waves pulse while “listening.” Built as [Listening Pulse](swiftui/motionandcode_swift/Sources/Demos/ListeningPulseDemo.swift).
 - [ ] **195. Uber-Style Car Tracking** — Tiny car smoothly navigates a curved map route.

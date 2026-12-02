@@ -19,7 +19,11 @@ private struct MotionAndCodeRootView: View {
 
   var body: some View {
     if let requestedDemo {
-      DemoPlayerView(id: requestedDemo)
+      if ProcessInfo.processInfo.arguments.contains(where: { $0.hasPrefix("--preview-time=") || $0 == "--record" }) {
+        DemoDestinationView(id: requestedDemo)
+      } else {
+        DemoPlayerView(id: requestedDemo)
+      }
     } else {
       DemoGalleryView()
     }

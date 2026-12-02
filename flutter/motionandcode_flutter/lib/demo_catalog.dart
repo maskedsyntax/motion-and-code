@@ -1,3 +1,6 @@
+import 'demos/add_to_cart_button.dart' as cart;
+import 'demos/portal_navigation.dart' as portal;
+import 'demos/airdrop_transfer.dart' as transfer;
 import 'package:flutter/material.dart';
 
 import 'demos/app_store_download.dart' as app_store;
@@ -23,6 +26,9 @@ import 'demos/theme_switcher.dart' as theme_switcher;
 import 'demos/wallet_card_stack.dart' as wallet;
 
 enum DemoId {
+  airdropTransfer,
+  portalNavigation,
+  addToCartButton,
   holdToConfirmButton,
   magneticButton,
   likeExplosion,
@@ -72,6 +78,37 @@ class DemoDefinition {
 }
 
 final List<DemoDefinition> demoCatalog = [
+  DemoDefinition(
+    id: DemoId.airdropTransfer,
+    number: 24,
+    title: 'AirDrop Transfer',
+    subtitle: 'Drag a photo onto a friend nearby',
+    category: 'TRANSFER',
+    accent: const Color(0xFF78DAFF),
+    previewAsset: 'assets/previews/airdrop_transfer.png',
+    builder: () => const transfer.AirDropTransferApp(),
+  ),
+  DemoDefinition(
+    id: DemoId.portalNavigation,
+    number: 23,
+    title: 'Portal Navigation',
+    subtitle: 'A destination opens through light',
+    category: 'NAVIGATION',
+    accent: const Color(0xFFAF91FF),
+    previewAsset: 'assets/previews/portal_navigation.png',
+    builder: () => const portal.PortalNavigationApp(),
+  ),
+  DemoDefinition(
+    id: DemoId.addToCartButton,
+    number: 22,
+    title: 'Add to Cart',
+    subtitle: 'A purchase gesture with momentum',
+    category: 'MICRO UI',
+    accent: const Color(0xFFFFB66E),
+    previewAsset: 'assets/previews/add_to_cart_button.png',
+    builder: () => const cart.AddToCartButtonApp(),
+  ),
+
   DemoDefinition(
     id: DemoId.holdToConfirmButton,
     number: 21,

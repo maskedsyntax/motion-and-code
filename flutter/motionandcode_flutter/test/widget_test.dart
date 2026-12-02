@@ -4,14 +4,14 @@ import 'package:motionandcode_flutter/demo_catalog.dart';
 import 'package:motionandcode_flutter/main.dart';
 
 void main() {
-  test('catalog has 21 unique demos ordered newest first', () {
-    expect(demoCatalog, hasLength(21));
-    expect(demoCatalog.first.id, DemoId.holdToConfirmButton);
-    expect(demoCatalog.first.number, 21);
+  test('catalog has 24 unique demos ordered newest first', () {
+    expect(demoCatalog, hasLength(24));
+    expect(demoCatalog.first.id, DemoId.airdropTransfer);
+    expect(demoCatalog.first.number, 24);
     expect(demoCatalog.last.id, DemoId.dynamicIsland);
     expect(demoCatalog.last.number, 1);
-    expect(demoCatalog.map((demo) => demo.id).toSet(), hasLength(21));
-    expect(demoCatalog.map((demo) => demo.routeName).toSet(), hasLength(21));
+    expect(demoCatalog.map((demo) => demo.id).toSet(), hasLength(24));
+    expect(demoCatalog.map((demo) => demo.routeName).toSet(), hasLength(24));
   });
 
   testWidgets('gallery lists demos and opens a fresh player', (tester) async {
@@ -22,15 +22,13 @@ void main() {
     await tester.pumpWidget(const MotionAndCodeFlutterApp());
     expect(find.byKey(const Key('demo-gallery')), findsOneWidget);
     expect(find.byKey(const Key('gallery-title')), findsOneWidget);
-    expect(find.text('Hold to Confirm'), findsOneWidget);
+    expect(find.text('AirDrop Transfer'), findsOneWidget);
 
-    await tester.tap(
-      find.byKey(const ValueKey('demo-card-holdToConfirmButton')),
-    );
+    await tester.tap(find.byKey(const ValueKey('demo-card-airdropTransfer')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(
-      find.byKey(const ValueKey('demo-player-holdToConfirmButton')),
+      find.byKey(const ValueKey('demo-player-airdropTransfer')),
       findsOneWidget,
     );
 
@@ -39,4 +37,28 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byKey(const Key('demo-gallery')), findsOneWidget);
   });
+
+  for (final id in [
+    DemoId.airdropTransfer,
+    DemoId.portalNavigation,
+    DemoId.addToCartButton,
+  ]) {
+    testWidgets('gallery opens and closes ${id.name}', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const MotionAndCodeFlutterApp());
+      final card = find.byKey(ValueKey('demo-card-${id.name}'));
+      await tester.ensureVisible(card);
+      await tester.tap(card);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(ValueKey('demo-player-${id.name}')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byKey(const Key('gallery-back-button')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const Key('demo-gallery')), findsOneWidget);
+    });
+  }
 }

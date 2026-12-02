@@ -1,9 +1,28 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:motionandcode_flutter/demo_catalog.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    // Golden tests otherwise substitute Ahem blocks for the app's typography.
+    final artifacts = File(Platform.resolvedExecutable).parent.parent.parent;
+    for (final font in {
+      'Roboto': 'Roboto-Regular.ttf',
+      'MaterialIcons': 'MaterialIcons-Regular.otf',
+    }.entries) {
+      final bytes = await File(
+        '${artifacts.path}/material_fonts/${font.value}',
+      ).readAsBytes();
+      await (FontLoader(
+        font.key,
+      )..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    }
+  });
 
   for (final demo in demoCatalog) {
     testWidgets('poster for ${demo.id.name}', (tester) async {
@@ -18,7 +37,13 @@ void main() {
           child: SizedBox(width: 390, height: 844, child: demo.builder()),
         ),
       );
-      await tester.pump(const Duration(milliseconds: 1800));
+      final captureMilliseconds = switch (demo.id) {
+        DemoId.addToCartButton => 1500,
+        DemoId.portalNavigation => 900,
+        DemoId.airdropTransfer => 5100,
+        _ => 1800,
+      };
+      await tester.pump(Duration(milliseconds: captureMilliseconds));
 
       final filename = demo.previewAsset.split('/').last;
       await expectLater(

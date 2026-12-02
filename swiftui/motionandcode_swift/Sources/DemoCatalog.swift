@@ -1,6 +1,8 @@
 import Foundation
 
 enum DemoID: String, CaseIterable, Identifiable, Sendable {
+    case rainToFlower
+    case vinylRecordPlayer
     case listeningPulse
     case stepCounter
     case dynamicWeather = "weather"
@@ -21,6 +23,24 @@ struct DemoDescriptor: Identifiable, Hashable, Sendable {
 
 enum DemoCatalog {
     static let all: [DemoDescriptor] = [
+        DemoDescriptor(
+            id: .rainToFlower,
+            number: 6,
+            title: "Rain to Flower",
+            subtitle: "A little rain becomes a bloom",
+            category: "NATURE",
+            accentHex: 0xFF8DB5,
+            previewName: "PreviewRainToFlower"
+        ),
+        DemoDescriptor(
+            id: .vinylRecordPlayer,
+            number: 5,
+            title: "Vinyl Record Player",
+            subtitle: "An analog ritual in motion",
+            category: "MUSIC",
+            accentHex: 0xF6B76A,
+            previewName: "PreviewVinylRecordPlayer"
+        ),
         DemoDescriptor(
             id: .listeningPulse,
             number: 4,
