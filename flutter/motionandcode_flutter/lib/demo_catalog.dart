@@ -2,6 +2,11 @@ import 'demos/add_to_cart_button.dart' as cart;
 import 'demos/delete_button.dart' as delete_button;
 import 'demos/morphing_play_button.dart' as morph_play;
 import 'demos/jelly_button.dart' as jelly;
+import 'demos/liquid_blob_loader.dart' as blob_loader;
+import 'demos/scramble_text.dart' as scramble;
+import 'demos/year_in_sound.dart' as year_in_sound;
+import 'demos/minimap_gps.dart' as minimap;
+import 'demos/neon_coast.dart' as neon_coast;
 import 'demos/portal_navigation.dart' as portal;
 import 'demos/airdrop_transfer.dart' as transfer;
 import 'package:flutter/material.dart';
@@ -29,6 +34,11 @@ import 'demos/theme_switcher.dart' as theme_switcher;
 import 'demos/wallet_card_stack.dart' as wallet;
 
 enum DemoId {
+  neonCoast,
+  minimapGps,
+  yearInSound,
+  scrambleText,
+  liquidBlobLoader,
   jellyButton,
   morphingPlayButton,
   deleteButton,
@@ -84,6 +94,56 @@ class DemoDefinition {
 }
 
 final List<DemoDefinition> demoCatalog = [
+  DemoDefinition(
+    id: DemoId.neonCoast,
+    number: 32,
+    title: 'Neon Coast',
+    subtitle: 'A sunset loading screen',
+    category: 'GAMING',
+    accent: const Color(0xFFFF5FA2),
+    previewAsset: 'assets/previews/neon_coast.png',
+    builder: () => const neon_coast.NeonCoastApp(),
+  ),
+  DemoDefinition(
+    id: DemoId.minimapGps,
+    number: 31,
+    title: 'Minimap GPS',
+    subtitle: 'Drive the route, get paid',
+    category: 'GAMING',
+    accent: const Color(0xFFB35CFF),
+    previewAsset: 'assets/previews/minimap_gps.png',
+    builder: () => const minimap.MinimapGpsApp(),
+  ),
+  DemoDefinition(
+    id: DemoId.yearInSound,
+    number: 30,
+    title: 'Year in Sound',
+    subtitle: 'A year-end music recap story',
+    category: 'MUSIC',
+    accent: const Color(0xFFC6F432),
+    previewAsset: 'assets/previews/year_in_sound.png',
+    builder: () => const year_in_sound.YearInSoundApp(),
+  ),
+  DemoDefinition(
+    id: DemoId.scrambleText,
+    number: 29,
+    title: 'Scramble Text',
+    subtitle: 'Noise that decodes into words',
+    category: 'TEXT',
+    accent: const Color(0xFF8FD3FF),
+    previewAsset: 'assets/previews/scramble_text.png',
+    builder: () => const scramble.ScrambleTextApp(),
+  ),
+  DemoDefinition(
+    id: DemoId.liquidBlobLoader,
+    number: 28,
+    title: 'Liquid Blob Loader',
+    subtitle: 'Blobs that merge and split',
+    category: 'LOADERS',
+    accent: const Color(0xFFFF9A4C),
+    previewAsset: 'assets/previews/liquid_blob_loader.png',
+    builder: () => const blob_loader.LiquidBlobLoaderApp(),
+  ),
   DemoDefinition(
     id: DemoId.jellyButton,
     number: 27,

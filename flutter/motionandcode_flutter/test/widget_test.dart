@@ -4,14 +4,14 @@ import 'package:motionandcode_flutter/demo_catalog.dart';
 import 'package:motionandcode_flutter/main.dart';
 
 void main() {
-  test('catalog has 27 unique demos ordered newest first', () {
-    expect(demoCatalog, hasLength(27));
-    expect(demoCatalog.first.id, DemoId.jellyButton);
-    expect(demoCatalog.first.number, 27);
+  test('catalog has 32 unique demos ordered newest first', () {
+    expect(demoCatalog, hasLength(32));
+    expect(demoCatalog.first.id, DemoId.neonCoast);
+    expect(demoCatalog.first.number, 32);
     expect(demoCatalog.last.id, DemoId.dynamicIsland);
     expect(demoCatalog.last.number, 1);
-    expect(demoCatalog.map((demo) => demo.id).toSet(), hasLength(27));
-    expect(demoCatalog.map((demo) => demo.routeName).toSet(), hasLength(27));
+    expect(demoCatalog.map((demo) => demo.id).toSet(), hasLength(32));
+    expect(demoCatalog.map((demo) => demo.routeName).toSet(), hasLength(32));
   });
 
   testWidgets('gallery lists demos and opens a fresh player', (tester) async {
@@ -22,15 +22,12 @@ void main() {
     await tester.pumpWidget(const MotionAndCodeFlutterApp());
     expect(find.byKey(const Key('demo-gallery')), findsOneWidget);
     expect(find.byKey(const Key('gallery-title')), findsOneWidget);
-    expect(find.text('Jelly Button'), findsOneWidget);
+    expect(find.text('Neon Coast'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('demo-card-jellyButton')));
+    await tester.tap(find.byKey(const ValueKey('demo-card-neonCoast')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
-    expect(
-      find.byKey(const ValueKey('demo-player-jellyButton')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('demo-player-neonCoast')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('gallery-back-button')));
     await tester.pump();
@@ -39,6 +36,11 @@ void main() {
   });
 
   for (final id in [
+    DemoId.neonCoast,
+    DemoId.minimapGps,
+    DemoId.yearInSound,
+    DemoId.scrambleText,
+    DemoId.liquidBlobLoader,
     DemoId.jellyButton,
     DemoId.morphingPlayButton,
     DemoId.deleteButton,
@@ -57,6 +59,8 @@ void main() {
         300,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(card);
+      await tester.pump();
       await tester.tap(card);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));

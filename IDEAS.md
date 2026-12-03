@@ -6,7 +6,7 @@ An idea backlog for future Motion & Code demos. Check an item when a working dem
 - `[ ]` Upcoming
 - `⭐` Recommended for reach-first reels
 
-Current catalog progress: **29 / 200 concepts built**, represented by **33 demos across the Flutter and Swift gallery apps**. Some demos cover more than one closely related concept.
+Current catalog progress: **31 / 200 concepts built**, represented by **38 demos across the Flutter and Swift gallery apps**. Some demos cover more than one closely related concept.
 
 ## Latest Completed Batch
 
@@ -132,7 +132,7 @@ Random draw from the unchecked backlog on 2026-08-25, now delivered as working g
 
 - [ ] **21. Orbit Loader** — Small planets orbit a glowing central sphere.
 - [ ] **22. DNA Loader** — Two strands twist into a looping DNA helix.
-- [ ] **23. Liquid Blob Loader** ⭐ — Several blobs merge and separate continuously.
+- [x] **23. Liquid Blob Loader** ⭐ — Several blobs merge and separate continuously.
 - [ ] **24. Pac-Man Loader** — Pac-Man travels across dots and loops back.
 - [ ] **25. Infinity Loader** — Light travels endlessly around an infinity symbol.
 - [ ] **26. Cube Loader** — Isometric cubes rotate and rearrange themselves.
@@ -169,7 +169,7 @@ Random draw from the unchecked backlog on 2026-08-25, now delivered as working g
 - [ ] **51. Liquid Text Reveal** — Text appears through a moving liquid mask.
 - [ ] **52. Typewriter Animation** — Phrase types itself, deletes, and types another.
 - [ ] **53. Glitch Text** — Text splits into displaced channels before stabilizing.
-- [ ] **54. Scramble Text** ⭐ — Random characters rapidly resolve into a word.
+- [x] **54. Scramble Text** ⭐ — Random characters rapidly resolve into a word.
 - [ ] **55. Wave Text** — Letters move through a smooth sine wave.
 - [ ] **56. Falling Letters** — Letters fall from above and bounce into position.
 - [ ] **57. Elastic Typography** ⭐ — Word stretches horizontally and snaps back.
@@ -366,6 +366,9 @@ These finished demos do not directly duplicate a catalog item above:
 - [x] [Elastic Swipe-to-Delete](flutter/motionandcode_flutter/lib/demos/elastic_swipe.dart) — Rubber-band swipe action with sparks and collapsing task cards.
 - [x] [Calculator AI+](flutter/motionandcode_flutter/lib/demos/calculator_ai.dart) — Paywalled equals button, fake checkout, confetti, and a deliberately wrong answer.
 - [x] [Runway Cut](flutter/motionandcode_flutter/lib/demos/runway_cut.dart) — Editorial outfit assembly ending in a camera-flash reveal.
+- [x] [Year in Sound](flutter/motionandcode_flutter/lib/demos/year_in_sound.dart) — Year-end music recap told as six story cards with circular wipes, count-ups and a share card.
+- [x] [Minimap GPS](flutter/motionandcode_flutter/lib/demos/minimap_gps.dart) — Open-world style rotating minimap that traces a GPS route and pays out on arrival.
+- [x] [Neon Coast](flutter/motionandcode_flutter/lib/demos/neon_coast.dart) — Synthwave sunset loading screen with a sliced sun, flickering skyline, bridge light trails and swaying palms.
 
 ## Reel Format
 

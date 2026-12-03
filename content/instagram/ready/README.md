@@ -25,6 +25,31 @@ Elastic Toggle. Add to Cart is MOTION / 022.
 (Flutter, 16 s / two 8-second loops, 1080×1920, 60 fps). Raw capture:
 `recordings/2026-12-02/09-jelly-button-screen-recording.mp4`, trimmed from 1.25 s.
 
+**Then:** `code/10-liquid-blob-loader-code.mp4` — Liquid Blob Loader, MOTION / 026
+(Flutter, 16 s / two 8-second loops, 1080×1920, 60 fps). Raw capture:
+`recordings/2026-12-03/10-liquid-blob-loader-screen-recording.mp4`, trimmed from 1.4 s.
+
+**Then:** `code/11-scramble-text-code.mp4` — Scramble Text, MOTION / 027
+(Flutter, 16 s / two 8-second loops, 1080×1920, 60 fps). Raw capture:
+`recordings/2026-12-03/11-scramble-text-screen-recording.mp4`, trimmed from 8.8 s
+(second loop; the app's clock starts before its first frame is shown).
+
+**Then:** `code/12-year-in-sound-code.mp4` — Year in Sound, MOTION / 028
+(Flutter, 15 s / one 15-second loop of six story cards, 1080×1920, 60 fps). A Wrapped-style
+year-end recap with fictional artists and songs and no Spotify branding; post while the
+trend is live. Raw capture: `recordings/2026-12-03/12-year-in-sound-screen-recording.mp4`,
+trimmed from 15.95 s (second loop).
+
+**Then:** `code/13-minimap-gps-code.mp4` — Minimap GPS, MOTION / 029
+(Flutter, 12 s / one 12-second loop, 1080×1920, 60 fps). Open-world game HUD riding the
+GTA VI hype; original art and names only. Raw capture:
+`recordings/2026-12-03/13-minimap-gps-screen-recording.mp4`, trim from 12.73 s.
+
+**Then:** `code/14-neon-coast-code.mp4` — Neon Coast, MOTION / 030
+(Flutter, 10 s / one 10-second loop, 1080×1920, 60 fps). Synthwave sunset loading screen,
+pairs with Minimap GPS. Raw capture:
+`recordings/2026-12-03/14-neon-coast-screen-recording.mp4`, trim from 11.07 s.
+
 ## Clips for review
 
 | File | Animation | Framework |
