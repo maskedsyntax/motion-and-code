@@ -50,6 +50,20 @@ GTA VI hype; original art and names only. Raw capture:
 pairs with Minimap GPS. Raw capture:
 `recordings/2026-12-03/14-neon-coast-screen-recording.mp4`, trim from 11.07 s.
 
+**Then:** `code/15-last-light-code.mp4` — Last Light, MOTION / 031
+(Web canvas, 16 s, 1080×1920, 60 fps). ASCII-art lighthouse on a moonlit headland, the
+beam sweeping once every ~12 s. Source: `web/ascii-coast/index.html`. A web piece, not an
+app demo: shown in a plain desktop window over its source in Zed, no phone frame. Frames
+were rendered in headless Chromium with the animation clock stepped at 60 fps.
+
+**Then:** `code/16-backrooms-code.mp4` — Level 0, MOTION / 032
+(Web canvas, 16 s, 1080×1920, 60 fps). Hazy, grainy ASCII-art creep through Backrooms-style
+yellow rooms. A tall figure stands far down the hall; from ~10 s the lights die one by one
+toward the camera, and in the last second the overhead light stutters on with the figure
+much closer. Ends on black.
+Source: `web/backrooms/index.html`. Same format as Last Light: plain desktop window over
+its source in Zed.
+
 ## Clips for review
 
 | File | Animation | Framework |

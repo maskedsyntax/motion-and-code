@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lily Point-Lines</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+let seed = 20261204;
+const rand = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+const rnd = (a, b) => a + (b - a) * rand();
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const smooth = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+const LIGHT = norm([-0.35, 0.55, 0.85]);
+
+const PTS = { pos: [], col: [], size: [] };
+const LNS = { pos: [], col: [] };
+const HAIR = { pos: [], col: [] };
+const CONN = LNS;
+const surfSamples = [];
+
+function point(p, c, a, s) {
+  PTS.pos.push(p[0], p[1], p[2]);
+  PTS.col.push(c[0], c[1], c[2], a);
+  PTS.size.push(s);
+}
+
+function put(buf, p, q, c1, a1, c2, a2) {
+  buf.pos.push(p[0], p[1], p[2], q[0], q[1], q[2]);
+  buf.col.push(c1[0], c1[1], c1[2], a1, c2[0], c2[1], c2[2], a2);
+}
+
+function frame(a) {
+  const w = norm(a);
+  const up = Math.abs(w[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  const u = norm(cross(up, w));
+  const v = cross(w, u);
+  return { w, u, v };
+}
+
+function shade(n, amb = 0.5) {
+  return amb + (1 - amb) * Math.abs(dot(n, LIGHT));
+}
+
+function addTepal(c, F, theta, L, W, o) {
+  const d = add(mul(F.u, Math.cos(theta)), mul(F.v, Math.sin(theta)));
+  const e = add(mul(F.u, -Math.sin(theta)), mul(F.v, Math.cos(theta)));
+  const N = 64;
+  const C = [], T = [], NR = [], EE = [];
+  let r = 0, h = 0;
+  const twist = rnd(-0.8, 0.8);
+  for (let k = 0; k <= N; k++) {
+    const s = k / N;
+    let phi = o.phi0 + (o.phi1 - o.phi0) * Math.pow(s, 1.4);
+    if (o.flick && s > 0.75) phi += o.flick * Math.pow((s - 0.75) / 0.25, 2);
+    C.push(add(c, add(mul(d, r), mul(F.w, h))));
+    const t = add(mul(d, Math.sin(phi)), mul(F.w, Math.cos(phi)));
+    const n = add(mul(d, -Math.cos(phi)), mul(F.w, Math.sin(phi)));
+    const tau = twist * s;
+    T.push(t);
+    EE.push(add(mul(e, Math.cos(tau)), mul(n, Math.sin(tau))));
+    NR.push(add(mul(n, Math.cos(tau)), mul(e, -Math.sin(tau))));
+    r += Math.sin(phi) * L / N;
+    h += Math.cos(phi) * L / N;
+  }
+  const spots = [];
+  if (o.spots) for (let k = 0; k < o.spots; k++) {
+    spots.push([rnd(0.1, 0.75) * L, rnd(-0.82, 0.82), rnd(0.003, 0.01) * (L / 0.6)]);
+  }
+  const shape = s => Math.pow(Math.sin(Math.PI * Math.pow(s, 0.6)), 1.1) * (1 - 0.15 * s);
+  const ruffleSeed = rnd(0, 10);
+  let made = 0, guard = 0;
+  while (made < o.n && guard++ < o.n * 6) {
+    const s = rand();
+    const sh = shape(s);
+    if (rand() > sh) continue;
+    const t = rnd(-1, 1);
+    const k = Math.min(N - 1, Math.floor(s * N));
+    const f = s * N - k;
+    const base = mix(C[k], C[k + 1], f);
+    const ev = EE[k], nv = NR[k], tv = T[k];
+    const hw = W * sh;
+    const at = Math.abs(t);
+    let lift = W * o.cup * t * t * Math.sin(Math.PI * s);
+    lift += W * o.ruffle * Math.pow(at, 3) * Math.sin(s * o.waves + ruffleSeed + t * 1.5) * (0.3 + s);
+    lift += W * o.wrinkle * Math.sin(t * 9 + s * 14 + ruffleSeed) * s;
+    const p = add(add(base, mul(ev, t * hw)), mul(nv, lift));
+    const nrm = norm(add(nv, mul(ev, -2 * o.cup * t * Math.sin(Math.PI * s))));
+    let col = o.color(s, t, at);
+    let size = 2.0;
+    let spotted = false;
+    for (const sp of spots) {
+      const ds = (s * L - sp[0]) / sp[2], dt = (t - sp[1]) * hw / sp[2];
+      if (ds * ds + dt * dt < 1) { spotted = true; break; }
+    }
+    if (spotted) { col = mix(col, o.spotColor, 0.8); size = 2.1; }
+    const crease = Math.exp(-Math.pow(t / 0.05, 2)) * smooth(0.05, 0.25, s) * (1 - smooth(0.7, 1, s));
+    col = mul(col, 1 - 0.35 * crease);
+    const lit = shade(nrm, 0.7) * rnd(0.96, 1.04);
+    col = [Math.min(1, col[0] * lit), Math.min(1, col[1] * lit), Math.min(1, col[2] * lit)];
+    if (at > 0.86) size = 2.2;
+    point(p, col, 1, size);
+    if (rand() < 0.22) surfSamples.push(p);
+    if (at > 0.9 && rand() < o.hair) {
+      const dir = norm(add(add(mul(ev, Math.sign(t)), mul(nv, rnd(-0.7, 0.7))), mul(tv, rnd(-0.5, 0.5))));
+      const len = rnd(0.008, 0.04) * (L / 0.6);
+      put(HAIR, p, add(p, mul(dir, len)), o.hairColor, 0.75, o.hairColor, 0.0);
+    }
+    if (s > 0.96 && rand() < 0.5) {
+      const dir = norm(add(tv, mul(nv, rnd(-0.6, 0.6))));
+      put(HAIR, p, add(p, mul(dir, rnd(0.01, 0.04))), o.hairColor, 0.7, o.hairColor, 0);
+    }
+    made++;
+  }
+}
+
+const PINK = [0.95, 0.16, 0.42];
+const DEEP = [0.84, 0.06, 0.34];
+const RIM = [1.0, 0.88, 0.93];
+const THROAT = [0.76, 0.82, 0.22];
+const STRIPE = [0.98, 0.72, 0.18];
+const CRIMSON = [0.46, 0.02, 0.16];
+
+function lilyColor(s, t, at) {
+  let c = mix(DEEP, PINK, smooth(0.0, 0.5, at));
+  const stripe = Math.exp(-Math.pow(t / 0.2, 2)) * (1 - smooth(0.15, 0.7, s));
+  c = mix(c, STRIPE, stripe * 0.85);
+  const throat = (1 - smooth(0.06, 0.3, s)) * (1 - smooth(0.3, 0.9, at));
+  c = mix(c, THROAT, throat);
+  c = mix(c, RIM, smooth(0.68, 1.0, at) * 0.95);
+  c = mix(c, RIM, smooth(0.9, 1.0, s) * 0.5);
+  return c;
+}
+
+function wiltColor(s, t, at) {
+  const streak = 0.5 + 0.5 * Math.sin(t * 7 + s * 3);
+  let c = mix([0.92, 0.84, 0.36], [0.88, 0.66, 0.6], streak * smooth(0.2, 0.9, s));
+  c = mix(c, [0.62, 0.48, 0.3], smooth(0.75, 1.0, at) * 0.6);
+  c = mix(c, [0.55, 0.62, 0.3], 1 - smooth(0.0, 0.2, s));
+  return c;
+}
+
+function addSpray(c, F, theta, L, count, droop, color, size, alpha) {
+  const dir = add(mul(F.u, Math.cos(theta)), mul(F.v, Math.sin(theta)));
+  let p = c;
+  const pts = [];
+  for (let k = 0; k <= count; k++) {
+    const s = k / count;
+    const a = 0.25 + 0.75 * s;
+    const g = norm(add(add(mul(F.w, Math.cos(a)), mul(dir, Math.sin(a) * 0.8)), [0, -droop * s, 0]));
+    p = add(p, mul(g, L / count));
+    pts.push([p, g]);
+    point(add(p, [rnd(-1, 1) * 0.003, rnd(-1, 1) * 0.003, rnd(-1, 1) * 0.003]), mul(color, shade(F.w, 0.7) * rnd(0.85, 1.05)), alpha, size);
+  }
+  return pts[pts.length - 1];
+}
+
+function addBlob(center, axis, len, rad, n, color, speck, size) {
+  const F = frame(axis);
+  for (let k = 0; k < n; k++) {
+    const s = rnd(-1, 1), ang = rnd(0, Math.PI * 2);
+    const rr = rad * Math.sqrt(Math.max(0, 1 - s * s)) * rnd(0.85, 1.0);
+    const nrm = add(mul(F.u, Math.cos(ang)), mul(F.v, Math.sin(ang)));
+    const p = add(add(center, mul(F.w, s * len)), mul(nrm, rr));
+    let col = rand() < speck ? mul(color, 0.6) : color;
+    col = mul(col, shade(nrm, 0.55) * rnd(0.9, 1.1));
+    point(p, col, 1, size);
+  }
+}
+
+function addLily(c, a, L, opts = {}) {
+  const F = frame(a);
+  const rot = rnd(0, Math.PI * 2);
+  const wilt = !!opts.wilt;
+  const n = opts.n || 90000;
+  for (let i = 0; i < 6; i++) {
+    const inner = i % 2 === 1;
+    const theta = rot + i * Math.PI / 3 + rnd(-0.12, 0.12);
+    const Li = L * (inner ? 0.97 : 1.0) * rnd(0.92, 1.05);
+    const Wi = L * (wilt ? 0.27 : inner ? 0.37 : 0.29);
+    addTepal(c, F, theta, Li, Wi, wilt ? {
+      n: n / 6, phi0: 0.12, phi1: rnd(0.25, 0.55), flick: rand() < 0.35 ? rnd(0.6, 1.3) : 0,
+      cup: 0.25, ruffle: 0.25, waves: 18, wrinkle: 0.12, spots: 0, hair: 0.3,
+      color: wiltColor, spotColor: CRIMSON, hairColor: [1, 0.95, 0.85]
+    } : {
+      n: n / 6, phi0: 0.45, phi1: rnd(2.2, 2.75), flick: 0,
+      cup: 0.3, ruffle: 0.12, waves: rnd(12, 17), wrinkle: 0, spots: inner ? 110 : 85, hair: 0.55,
+      color: lilyColor, spotColor: CRIMSON, hairColor: [1, 0.96, 0.98]
+    });
+  }
+  if (wilt) return;
+  const base = add(c, mul(F.w, 0.04 * L));
+  for (let i = 0; i < 6; i++) {
+    const theta = rot + i * Math.PI / 3 + Math.PI / 6 + rnd(-0.2, 0.2);
+    const tip = addSpray(base, F, theta, L * rnd(0.5, 0.62), 170, 0.35, [0.82, 0.86, 0.32], 2.8, 1);
+    const across = norm(cross(tip[1], F.w));
+    addBlob(tip[0], add(across, mul(tip[1], 0.2)), 0.07 * L, 0.02 * L, 700, [0.86, 0.4, 0.1], 0.35, 2.2);
+  }
+  const tip = addSpray(base, F, rot, L * 0.68, 180, 0.3, [0.5, 0.72, 0.3], 3.0, 1);
+  addBlob(tip[0], tip[1], 0.03 * L, 0.032 * L, 500, [0.42, 0.62, 0.3], 0.2, 2.2);
+}
+
+function addBud(c, a, L) {
+  const F = frame(a);
+  for (let k = 0; k < 9000; k++) {
+    const s = rand();
+    const ang = rnd(0, Math.PI * 2);
+    let rr = L * 0.2 * Math.pow(Math.sin(Math.PI * (0.06 + 0.94 * s)), 0.75) * (1 - 0.45 * s);
+    rr *= 1 + 0.12 * Math.cos(3 * ang);
+    const nrm = add(mul(F.u, Math.cos(ang)), mul(F.v, Math.sin(ang)));
+    const p = add(add(c, mul(F.w, s * L)), mul(nrm, rr));
+    let col = mix([0.3, 0.55, 0.22], [0.8, 0.82, 0.36], smooth(0.1, 0.8, s));
+    col = mix(col, [0.88, 0.9, 0.5], 0.3 * Math.pow(Math.max(0, Math.cos(3 * ang)), 8));
+    col = mul(col, shade(nrm, 0.5) * rnd(0.88, 1.08));
+    point(p, col, 1, 1.4);
+    if (rand() < 0.12) put(HAIR, p, add(p, mul(norm(add(nrm, mul(F.w, 0.6))), rnd(0.008, 0.025))), [0.85, 0.95, 0.75], 0.6, [0.85, 0.95, 0.75], 0);
+  }
+}
+
+function addStem(from, to, root, r) {
+  const ctrl = [from[0] + (root[0] - from[0]) * 0.75, from[1] + (root[1] - from[1]) * 0.35, from[2] * 0.4];
+  const bez = t => mix(mix(from, ctrl, t), mix(ctrl, root, t), t);
+  const len = Math.hypot(...sub(root, from)) * 1.1;
+  const n = Math.floor(len * 4200);
+  for (let k = 0; k < n; k++) {
+    const t = rand();
+    const p0 = bez(t);
+    const tan = norm(sub(bez(Math.min(1, t + 0.01)), bez(Math.max(0, t - 0.01))));
+    const F = frame(tan);
+    const ang = rnd(0, Math.PI * 2);
+    const nrm = add(mul(F.u, Math.cos(ang)), mul(F.v, Math.sin(ang)));
+    const rr = r * (0.75 + 0.35 * t);
+    const p = add(p0, mul(nrm, rr));
+    let col = rand() < 0.2 ? [0.16, 0.38, 0.14] : [0.27, 0.58, 0.22];
+    col = mul(col, shade(nrm, 0.45) * rnd(0.85, 1.1));
+    point(p, col, 1, 1.4);
+    if (rand() < 0.05) put(HAIR, p, add(p, mul(nrm, rnd(0.006, 0.02))), [0.75, 0.9, 0.7], 0.5, [0.75, 0.9, 0.7], 0);
+    if (rand() < 0.08) surfSamples.push(p);
+  }
+  if (to) {
+    const g = norm(sub(to, from));
+    for (let k = 0; k < 600; k++) {
+      const t = rand();
+      const ang = rnd(0, Math.PI * 2);
+      const F = frame(g);
+      const nrm = add(mul(F.u, Math.cos(ang)), mul(F.v, Math.sin(ang)));
+      point(add(mix(from, to, t), mul(nrm, r * 0.8)), mul([0.4, 0.66, 0.28], shade(nrm, 0.5)), 1, 1.4);
+    }
+  }
+}
+
+function addLeaf(p, dir, roll, scale) {
+  const len = 0.85 * scale;
+  const t0 = norm(dir);
+  const F = frame(t0);
+  const side = add(mul(F.u, Math.cos(roll)), mul(F.v, Math.sin(roll)));
+  const up = cross(t0, side);
+  const n = Math.floor(9000 * scale);
+  for (let k = 0; k < n; k++) {
+    const s = rand();
+    const sh = Math.pow(Math.sin(Math.PI * Math.pow(s, 0.6)), 0.9);
+    if (rand() > sh) continue;
+    const t = rnd(-1, 1);
+    const w = 0.11 * len * sh;
+    const bend = -0.18 * len * s * s;
+    const fold = 0.25 * w * Math.abs(t);
+    const q = add(add(add(p, mul(t0, s * len)), mul(side, t * w)), mul(up, fold + bend));
+    const fall = add(q, [0, bend, 0]);
+    let col = mix([0.16, 0.42, 0.16], [0.3, 0.6, 0.24], smooth(0, 0.6, s));
+    col = mix(col, [0.5, 0.72, 0.38], Math.exp(-Math.pow(t / 0.07, 2)) * 0.7);
+    col = mul(col, shade(up, 0.5) * rnd(0.85, 1.08));
+    point(fall, col, 1, 1.4);
+  }
+}
+
+function buildScene() {
+  const root = [0.1, -1.75, -0.1];
+  const F = [
+    { c: [-0.52, 0.80, 0.00], a: [-0.72, 0.28, 0.63], L: 0.98 },
+    { c: [0.52, 0.18, 0.28], a: [0.30, 0.02, 0.95], L: 1.0 },
+    { c: [-0.60, -0.85, 0.12], a: [-0.42, -0.5, 0.75], L: 1.02 }
+  ];
+  const wilt = { c: [0.86, -0.78, -0.1], a: [0.22, -0.95, 0.1], L: 0.68 };
+  const bud = { c: [0.3, 1.05, -0.3], a: [0.12, 0.95, 0.1], L: 0.62 };
+  for (const f of [...F, wilt, bud]) {
+    const ax = norm(f.a), back = [f.c[0] - ax[0] * 0.12, f.c[1] - ax[1] * 0.12, f.c[2] - ax[2] * 0.12];
+    addStem(back, f.c, root, 0.024);
+  }
+  addLeaf([0.05, 0.75, -0.3], [0.2, 0.9, 0.3], 0.3, 0.9);
+  addLeaf([0.1, -0.2, -0.3], [-0.1, 0.9, 0.3], 2.6, 0.85);
+  addLeaf([0.2, -0.5, -0.35], [0.5, 0.7, 0.3], 0.0, 0.95);
+  addLeaf([0.1, 0.25, -0.2], [-0.8, 0.5, 0.4], 3.3, 0.8);
+  addLeaf([0.55, -0.9, -0.4], [0.6, 0.6, 0.2], 0.4, 0.7);
+  addBud(bud.c, bud.a, bud.L);
+  addLily(wilt.c, wilt.a, wilt.L, { wilt: true, n: 22000 });
+  for (const f of F) addLily(f.c, norm(add(norm(f.a), [0, 0, 0.55])), f.L);
+
+  const bins = new Map(), bh = 0.022;
+  surfSamples.forEach((p, i) => {
+    const k = Math.floor(p[1] / bh);
+    if (!bins.has(k)) bins.set(k, []);
+    bins.get(k).push(i);
+  });
+  let made = 0, guard = 0;
+  while (made < 9000 && guard++ < 300000) {
+    const a = surfSamples[rand() * surfSamples.length | 0];
+    const row = bins.get(Math.floor(a[1] / bh) + (rand() * 3 | 0) - 1);
+    if (!row) continue;
+    const b = surfSamples[row[rand() * row.length | 0]], dx = Math.abs(a[0] - b[0]);
+    if (dx < 0.25 || dx > 1.3) continue;
+    const z = Math.min(a[2], b[2]) - rnd(0.2, 0.5), g = rnd(0.45, 0.95);
+    const col = [g, g * 0.95, g * 0.93];
+    put(CONN, [a[0], a[1], z], [b[0], b[1], z], col, rnd(0.1, 0.3), col, rnd(0.1, 0.3));
+    made++;
+  }
+}
+
+buildScene();
+
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl', { antialias: true, alpha: false, premultipliedAlpha: false });
+
+function program(vs, fs) {
+  const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const p = gl.createProgram();
+  gl.attachShader(p, mk(gl.VERTEX_SHADER, vs));
+  gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(p);
+  return p;
+}
+
+const pointProg = program(`
+attribute vec3 aPos;
+attribute vec4 aCol;
+attribute float aSize;
+uniform mat4 uMVP;
+uniform float uScale;
+varying vec4 vCol;
+void main() {
+  gl_Position = uMVP * vec4(aPos, 1.0);
+  gl_PointSize = max(1.0, aSize * uScale / gl_Position.w);
+  vCol = aCol;
+}`, `
+precision mediump float;
+varying vec4 vCol;
+void main() {
+  float d = length(gl_PointCoord - 0.5);
+  if (d > 0.5) discard;
+  gl_FragColor = vec4(vCol.rgb, vCol.a * smoothstep(0.5, 0.32, d));
+}`);
+
+const lineProg = program(`
+attribute vec3 aPos;
+attribute vec4 aCol;
+uniform mat4 uMVP;
+varying vec4 vCol;
+void main() {
+  gl_Position = uMVP * vec4(aPos, 1.0);
+  vCol = aCol;
+}`, `
+precision mediump float;
+varying vec4 vCol;
+void main() { gl_FragColor = vCol; }`);
+
+function buffer(data) {
+  const b = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+  return b;
+}
+
+const pBuf = { pos: buffer(PTS.pos), col: buffer(PTS.col), size: buffer(PTS.size), n: PTS.size.length };
+const lBuf = { pos: buffer(LNS.pos), col: buffer(LNS.col), n: LNS.pos.length / 3 };
+const hBuf = { pos: buffer(HAIR.pos), col: buffer(HAIR.col), n: HAIR.pos.length / 3 };
+
+function bind(prog, name, buf, size) {
+  const loc = gl.getAttribLocation(prog, name);
+  if (loc < 0) return;
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+}
+
+function perspective(fovy, aspect, near, far) {
+  const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+  return [f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0];
+}
+
+function multiply(a, b) {
+  const o = new Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+  }
+  return o;
+}
+
+function model(ry, rx, dist) {
+  const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+  const Ry = [cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1];
+  const Rx = [1, 0, 0, 0, 0, cx, sx, 0, 0, -sx, cx, 0, 0, 0, 0, 1];
+  const T = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -0.08, -0.12, -dist, 1];
+  return multiply(T, multiply(Rx, Ry));
+}
+
+let fov = 0.6;
+const DIST = 6;
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(innerWidth * dpr);
+  canvas.height = Math.floor(innerHeight * dpr);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  const aspect = canvas.width / canvas.height;
+  const half = Math.max(4.1 / 2, 3.5 / 2 / aspect);
+  fov = 2 * Math.atan(half / DIST);
+}
+addEventListener('resize', resize);
+resize();
+
+gl.clearColor(0, 0, 0, 1);
+gl.enable(gl.DEPTH_TEST);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+let drag = null, yaw = 0;
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, yaw }; });
+addEventListener('pointerup', () => { drag = null; });
+addEventListener('pointermove', e => { if (drag) yaw = drag.yaw + (e.clientX - drag.x) * 0.006; });
+
+function draw(now) {
+  const t = now / 1000;
+  if (!drag) yaw *= 0.96;
+  const ry = yaw + 0.3 * Math.sin(t * 0.55);
+  const rx = 0.05 * Math.sin(t * 0.37);
+  const aspect = canvas.width / canvas.height;
+  const mvp = multiply(perspective(fov, aspect, 0.1, 50), model(ry, rx, DIST));
+  const scale = 0.0062 * canvas.height / (2 * Math.tan(fov / 2));
+
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+  gl.useProgram(lineProg);
+  gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, 'uMVP'), false, mvp);
+  gl.depthMask(false);
+  bind(lineProg, 'aPos', lBuf.pos, 3);
+  bind(lineProg, 'aCol', lBuf.col, 4);
+  gl.drawArrays(gl.LINES, 0, lBuf.n);
+
+  gl.depthMask(true);
+  gl.useProgram(pointProg);
+  gl.uniformMatrix4fv(gl.getUniformLocation(pointProg, 'uMVP'), false, mvp);
+  gl.uniform1f(gl.getUniformLocation(pointProg, 'uScale'), scale);
+  bind(pointProg, 'aPos', pBuf.pos, 3);
+  bind(pointProg, 'aCol', pBuf.col, 4);
+  bind(pointProg, 'aSize', pBuf.size, 1);
+  gl.drawArrays(gl.POINTS, 0, pBuf.n);
+
+  gl.depthMask(false);
+  gl.useProgram(lineProg);
+  bind(lineProg, 'aPos', hBuf.pos, 3);
+  bind(lineProg, 'aCol', hBuf.col, 4);
+  gl.drawArrays(gl.LINES, 0, hBuf.n);
+  gl.depthMask(true);
+
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

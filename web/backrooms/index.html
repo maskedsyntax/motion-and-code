@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level 0 · ASCII backrooms</title>
+<style>
+  :root { color-scheme: dark; background: #0b0905; color: #f3e3a4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { height: 100vh; height: 100svh; position: relative; overflow: hidden; background: #0b0905; }
+  h1 { position: absolute; top: 5%; left: 6%; margin: 0; font: italic 400 clamp(36px,6vw,86px)/1 Georgia, "Times New Roman", serif; letter-spacing: -.04em; color: #f6e8b4; text-shadow: 0 0 24px #0b0905, 0 0 10px #0b0905, 0 0 4px #0b0905; }
+  canvas { width: 100%; height: 100%; display: block; }
+  button { position: absolute; bottom: 3%; right: 4%; font: 500 12px/1 -apple-system, "Helvetica Neue", sans-serif; letter-spacing: .04em; color: #efe3bd; background: rgba(14,12,6,.72); border: 1px solid rgba(239,227,189,.25); border-radius: 20px; padding: 9px 16px; cursor: pointer; backdrop-filter: blur(6px); }
+  button:hover, button:focus-visible { background: rgba(52,46,26,.85); }
+</style>
+</head>
+<body>
+<main>
+<canvas aria-label="ASCII art walk through endless yellow rooms under buzzing fluorescent lights; a tall figure stands far down the hall" role="img"></canvas>
+<h1>Level 0</h1>
+<button type="button">Pause</button>
+</main>
+<script>
+const canvas = document.querySelector('canvas');
+const ctx = canvas.getContext('2d');
+const button = document.querySelector('button');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const RAMP = " .'`,:;-~=+*ixoe%#&@";
+const CEIL = 2.4, EYE = 1.25, BLOCK = 10, FAR = 48;
+let playing = !motion.matches;
+let elapsed = 6, previous = null, frame = 0;
+let W, H, cols, rows, cell, line, focal, dither;
+
+function hash(i, j) {
+  let n = (Math.imul(i, 374761393) + Math.imul(j, 668265263)) | 0;
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+}
+function noise(x, y) {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  let fx = x - ix, fy = y - iy;
+  fx = fx * fx * (3 - 2 * fx);
+  fy = fy * fy * (3 - 2 * fy);
+  const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+}
+function mod(a, n) {
+  return ((a % n) + n) % n;
+}
+function frac(v) {
+  return v - Math.floor(v);
+}
+function solid(i, j) {
+  const bi = Math.floor(i / BLOCK), bj = Math.floor(j / BLOCK);
+  const mi = mod(i, BLOCK), mj = mod(j, BLOCK);
+  if (mi === 0 && mj === 0) return 2;
+  if (mi === 0 && (mj <= 3 || mj >= 7) && hash(bi, bj) > .22) return 1;
+  if (mj === 0 && mi >= 2 && mi <= 8 && hash(bi + 17, bj + 31) > .3) return 1;
+  if (mj === 0 && mi >= 3 && mi <= 6 && hash(bi + 5, bj + 9) > .8) return 1;
+  if ((mj === 2 || mj === 8) && mi >= 3 && mi <= 7 && hash(bi * 3 + mj, bj + 71) > .45) return 1;
+  return 0;
+}
+function camera(t) {
+  return {
+    x: t * .72,
+    y: BLOCK * .55 + .22 * Math.sin(t * .17) + .05 * Math.sin(t * .9),
+    yaw: .05 * Math.sin(t * .13 + .4) + .012 * Math.sin(t * .97) + .006 * Math.sin(t * 2.3),
+    bob: .004 * Math.sin(t * 1.7),
+  };
+}
+function power(px, t) {
+  const off = 10.2 + Math.max(0, 47.5 - px) * .09;
+  if (t < off) return 1;
+  if (px > 10 && px < 20 && t > 14.9) return Math.sin(t * 23 + px) + Math.sin(t * 61) > .2 ? .95 : .05;
+  return t < off + .35 && Math.sin(t * 47 + px) > 0 ? .5 : 0;
+}
+function flicker(px, py, t) {
+  const h = hash(Math.round(px * 3), Math.round(py * 7));
+  let f = 1 + .03 * Math.sin(t * 120 + h * 20);
+  if (h > .82) {
+    const s = Math.sin(t * 29 + h * 50) + Math.sin(t * 6.1 + h * 9);
+    f = s > 1.15 ? .12 : noise(t * 16, h * 40) > .8 ? .4 : f;
+  }
+  return f * power(px, t);
+}
+function lightAt(x, y, h, t) {
+  const px = Math.round((x - 2.5) / 5) * 5 + 2.5;
+  const py = Math.round((y - 2.5) / 5) * 5 + 2.5;
+  const dz = CEIL - h;
+  const d2 = (x - px) ** 2 + (y - py) ** 2 + dz * dz * .6;
+  const f = flicker(px, py, t);
+  return (.06 + .5 * power(px, t)) + .8 / (1 + d2 * .12) * f;
+}
+function figure(t) {
+  return t < 14.9 ? { x: 27.5, y: BLOCK * .55 + .1 } : { x: 15.4, y: BLOCK * .55 + .2 };
+}
+function silhouette(u, h) {
+  if (Math.hypot(u * 1.15, h - 1.86) < .12) return true;
+  if (h > 1.62 && h < 1.75 && Math.abs(u) < .06) return true;
+  if (h > 1.0 && h < 1.68 && Math.abs(u) < .17 - (1.68 - h) * .05) return true;
+  if (h > .55 && h < 1.62 && Math.abs(Math.abs(u) - .22 + (1.62 - h) * .02) < .035) return true;
+  if (h >= 0 && h <= 1.02 && Math.abs(Math.abs(u) - .075) < .045) return true;
+  return false;
+}
+
+function render(t) {
+  ctx.fillStyle = '#0b0905';
+  ctx.fillRect(0, 0, W, H);
+  const cam = camera(t);
+  const dirX = Math.cos(cam.yaw), dirY = Math.sin(cam.yaw);
+  const horizon = H * (.5 + cam.bob);
+  const grain = Math.floor(t * 24);
+  const fig = figure(t);
+  const fdx = fig.x - cam.x, fdy = fig.y - cam.y;
+  const fDepth = fdx * dirX + fdy * dirY;
+  const fLat = -fdx * dirY + fdy * dirX;
+  const fScreen = W / 2 + fLat / fDepth * focal;
+  const n = cols * rows;
+  const LB = new Float32Array(n), CR = new Float32Array(n), CG = new Float32Array(n), CB = new Float32Array(n);
+  for (let c = 0; c < cols; c++) {
+    const camX = ((c + .5) * cell - W / 2) / focal;
+    const rx = dirX - dirY * camX, ry = dirY + dirX * camX;
+    let mx = Math.floor(cam.x), my = Math.floor(cam.y);
+    const ddx = Math.abs(1 / rx), ddy = Math.abs(1 / ry);
+    const sx = rx < 0 ? -1 : 1, sy = ry < 0 ? -1 : 1;
+    let tx = rx < 0 ? (cam.x - mx) * ddx : (mx + 1 - cam.x) * ddx;
+    let ty = ry < 0 ? (cam.y - my) * ddy : (my + 1 - cam.y) * ddy;
+    let side = 0, kind = 0, dist = FAR;
+    for (let s = 0; s < 160; s++) {
+      if (tx < ty) { tx += ddx; mx += sx; side = 0; } else { ty += ddy; my += sy; side = 1; }
+      kind = solid(mx, my);
+      if (kind) { dist = side === 0 ? tx - ddx : ty - ddy; break; }
+      if (Math.min(tx, ty) > FAR) { kind = 0; break; }
+    }
+    const hx = cam.x + rx * dist, hy = cam.y + ry * dist;
+    const along = side === 0 ? hy : hx;
+    const top = horizon - focal * (CEIL - EYE) / dist;
+    const bottom = horizon + focal * EYE / dist;
+    const fu = fDepth > .3 ? ((c + .5) * cell - fScreen) / focal * fDepth : 9;
+    for (let r = 0; r < rows; r++) {
+      const i = r * cols + c;
+      const py = (r + .5) * line;
+      let L, cr, cg, cb, d;
+      if (kind && py >= top && py <= bottom) {
+        d = dist;
+        const h = CEIL * (bottom - py) / (bottom - top);
+        const light = lightAt(hx, hy, h, t) * (side === 0 ? .8 : 1);
+        if (h < .14) {
+          L = .8 * light; cr = .92; cg = .9; cb = .78;
+        } else if (kind === 2) {
+          L = (.7 + .08 * noise(along * 9, h * 9)) * light; cr = .92; cg = .88; cb = .68;
+        } else {
+          const s = frac(along / .34);
+          const chevron = frac(h * 2.6 + Math.abs(s - .5) * 1.3);
+          const stripe = s > .18 && s < .82;
+          const mark = stripe && chevron < .32 ? .74 : s < .08 || s > .92 ? .84 : 1;
+          const stain = .7 + .3 * noise(along * 1.1, h * .9) * (h < 1 ? 1 : .8);
+          L = .78 * (1 - (1 - mark) * Math.exp(-d / 9)) * stain * light; cr = .9; cg = .88; cb = .52;
+        }
+        if (h > CEIL - .06 || h < .03) L *= .7;
+      } else if (py < horizon) {
+        d = Math.min(FAR, focal * (CEIL - EYE) / Math.max(.01, horizon - py));
+        const x = cam.x + rx * d, y = cam.y + ry * d;
+        const px = Math.round((x - 2.5) / 5) * 5 + 2.5, pyc = Math.round((y - 2.5) / 5) * 5 + 2.5;
+        if (Math.abs(x - px) < .75 && Math.abs(y - pyc) < .42) {
+          const f = flicker(px, pyc, t);
+          L = .12 + 1.6 * f; cr = .98; cg = .98; cb = .9;
+        } else {
+          const grid = frac(x / 1.25) < .05 || frac(y / 1.25) < .05 ? 1 - .3 * Math.max(0, 1 - d / 6) : 1;
+          const water = noise(x * .5 + 3, y * .5) > .74 ? .7 : 1;
+          L = .5 * grid * water * lightAt(x, y, CEIL, t); cr = .92; cg = .84; cb = .6;
+        }
+      } else {
+        d = Math.min(FAR, focal * EYE / Math.max(.01, py - horizon));
+        const x = cam.x + rx * d, y = cam.y + ry * d;
+        const damp = noise(x * .3, y * .3) > .68 ? .66 : 1;
+        const pile = .85 + .15 * noise(x * 6, y * 6);
+        const ci = Math.floor(x), cj = Math.floor(y);
+        const ao = solid(ci + 1, cj) || solid(ci - 1, cj) || solid(ci, cj + 1) || solid(ci, cj - 1) ? .7 : 1;
+        L = .55 * damp * pile * ao * lightAt(x, y, 0, t); cr = .9; cg = .72; cb = .42;
+      }
+      if (Math.abs(fu) < .4 && fDepth < d) {
+        const fh = EYE + (horizon - py) / focal * fDepth;
+        if (silhouette(fu, fh)) {
+          d = fDepth * .3;
+          L = .01 + .03 * lightAt(fig.x, fig.y, fh, t);
+          cr = .45; cg = .4; cb = .32;
+        }
+      }
+      const fog = 1 - Math.exp(-d / 11);
+      const haze = .02 + .5 * Math.min(1, .5 * power(cam.x + 22, t) + .5 * power(cam.x + 4, t));
+      L = L * (1 - fog) + haze * fog;
+      cr = cr * (1 - fog) + .96 * fog; cg = cg * (1 - fog) + .9 * fog; cb = cb * (1 - fog) + .6 * fog;
+      LB[i] = L; CR[i] = cr; CG[i] = cg; CB[i] = cb;
+    }
+  }
+  const bloom = new Float32Array(n), tmp = new Float32Array(n);
+  for (let i = 0; i < n; i++) bloom[i] = Math.max(0, LB[i] - .75);
+  for (let pass = 0; pass < 3; pass++) {
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        let sum = 0, cnt = 0;
+        for (let k = -3; k <= 3; k++) {
+          const cc = c + k;
+          if (cc >= 0 && cc < cols) { sum += bloom[r * cols + cc]; cnt++; }
+        }
+        tmp[r * cols + c] = sum / cnt;
+      }
+    }
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        let sum = 0, cnt = 0;
+        for (let k = -2; k <= 2; k++) {
+          const rr = r + k;
+          if (rr >= 0 && rr < rows) { sum += tmp[rr * cols + c]; cnt++; }
+        }
+        bloom[r * cols + c] = sum / cnt;
+      }
+    }
+  }
+  const buckets = new Map(), washes = new Map();
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const i = r * cols + c;
+      const vx = (c / cols - .5) * 2, vy = (r / rows - .5) * 2;
+      const vig = Math.max(0, 1 - .42 * (vx * vx * .8 + vy * vy));
+      const noiseG = (hash(i, grain) - .5) * .12 + dither[i] * .03;
+      const L = (LB[i] + bloom[i] * 2.2) * vig * 1.15 + noiseG;
+      const lum = Math.min(1, Math.max(0, L));
+      if (lum < .045) continue;
+      const idx = Math.max(1, Math.min(RAMP.length - 1, Math.round(Math.pow(lum, .9) * (RAMP.length - 1))));
+      const g = .5 + .55 * lum;
+      const glow = Math.min(.35, bloom[i] * 1.5);
+      const q = v => Math.min(15, Math.round(Math.min(1, (v + glow) * g) * 15));
+      const key = (q(CR[i]) << 8) | (q(CG[i]) << 4) | q(CB[i]);
+      let list = buckets.get(key);
+      if (!list) buckets.set(key, list = []);
+      list.push(i, idx);
+      const w = Math.min(.5, lum * .42 + glow * .5);
+      const wq = v => Math.min(31, Math.round(v * w * 31));
+      const wkey = (wq(CR[i]) << 10) | (wq(CG[i]) << 5) | wq(CB[i]);
+      let wash = washes.get(wkey);
+      if (!wash) washes.set(wkey, wash = []);
+      wash.push(i);
+    }
+  }
+  for (const [key, list] of washes) {
+    ctx.fillStyle = `rgb(${(key >> 10) * 255 / 31},${((key >> 5) & 31) * 255 / 31},${(key & 31) * 255 / 31})`;
+    for (const i of list) ctx.fillRect((i % cols) * cell, Math.floor(i / cols) * line, cell + .5, line + .5);
+  }
+  for (const [key, list] of buckets) {
+    ctx.fillStyle = `rgb(${(key >> 8) * 17},${((key >> 4) & 15) * 17},${(key & 15) * 17})`;
+    for (let j = 0; j < list.length; j += 2) {
+      const i = list[j];
+      ctx.fillText(RAMP[list[j + 1]], (i % cols) * cell, (Math.floor(i / cols) + .5) * line);
+    }
+  }
+}
+
+function resize() {
+  W = canvas.clientWidth;
+  H = canvas.clientHeight;
+  const scale = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = Math.round(W * scale);
+  canvas.height = Math.round(H * scale);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  cols = Math.max(72, Math.min(220, Math.floor(W / 6)));
+  cell = W / cols;
+  const size = cell / .6;
+  line = size * 1.02;
+  rows = Math.ceil(H / line);
+  focal = Math.max(W * 1.1, H * .9);
+  dither = new Float32Array(cols * rows).map((_, i) => hash(i % cols * 7 + 3, Math.floor(i / cols) * 13 + 5) - .5);
+  ctx.font = `${size}px Menlo, "SF Mono", "DejaVu Sans Mono", monospace`;
+  ctx.textBaseline = 'middle';
+  render(elapsed);
+}
+function tick(now) {
+  if (previous === null) previous = now;
+  const delta = now - previous;
+  if (delta >= 1000 / 24) {
+    elapsed += Math.min(delta, 100) / 1000;
+    previous = now;
+    render(elapsed);
+  }
+  frame = requestAnimationFrame(tick);
+}
+function sync() {
+  cancelAnimationFrame(frame);
+  previous = null;
+  button.textContent = playing ? 'Pause' : 'Play';
+  if (playing && !document.hidden) frame = requestAnimationFrame(tick);
+}
+button.onclick = () => { playing = !playing; sync(); };
+motion.addEventListener('change', () => { playing = !motion.matches; sync(); });
+document.addEventListener('visibilitychange', sync);
+window.addEventListener('resize', resize);
+resize();
+sync();
+</script>
+</body>
+</html>
